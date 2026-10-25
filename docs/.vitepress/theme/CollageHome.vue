@@ -14,80 +14,9 @@
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { withBase } from 'vitepress'
+import { NAV_TREE } from './navTree.js'
+import { mergeSidebarGroups, readSidebarGroups, saveSidebarGroups } from './sidebarState.mjs'
 
-/* ===========================================================================
-   一、折叠侧边栏目录树（与站点 config.mjs 的 sidebar 结构保持一致）
-   =========================================================================== */
-const NAV_TREE = [
-  { text: '引言', link: '/intro' },
-  { text: '真相：帷幕之下', link: '/truth' },
-  {
-    text: '📖 核心系统',
-    key: 'core',
-    open: true,
-    items: [
-      { text: '规则 (早期测试)', link: '/core/rules' },
-      { text: '影响度与破坏力', link: '/core/influence' },
-      { text: '动作系统', link: '/core/actions' },
-      {
-        text: '绝技 (Maneuvers)',
-        link: '/core/maneuvers',
-        key: 'maneuvers',
-        open: true,
-        items: [
-          { text: '通用绝技', link: '/core/maneuvers/general' },
-          { text: '格斗家绝技', link: '/core/maneuvers/fighter' },
-          { text: '枪手绝技', link: '/core/maneuvers/gunslinger' }
-        ]
-      },
-      { text: '类型系统', link: '/core/types' },
-      { text: '检定与动作轮', link: '/core/mechanics' },
-      { text: '属性系统', link: '/core/attributes' }
-    ]
-  },
-  {
-    text: '🧬 种族 (Bio 1-10)',
-    key: 'race',
-    open: true,
-    items: [
-      { text: '人类', link: '/characters/human' },
-      { text: '精灵 (Animism)', link: '/characters/animism' },
-      { text: '半神 (Demigod)', link: '/characters/demigod' },
-      { text: '人形 (Android)', link: '/characters/android' },
-      { text: '第二类恶魔 (Type-II Demon)', link: '/characters/demon' },
-      { text: '种族与亚种', link: '/characters/ancestries' }
-    ]
-  },
-  {
-    text: '⚔️ 职业 (Class 1-10)',
-    key: 'classes',
-    open: true,
-    items: [
-      { text: '英雄 (Lv 1-5)', link: '/classes/hero' },
-      { text: '格斗家 (Lv 1-5)', link: '/classes/fighter' },
-      { text: '灵修士 (Occultist)', link: '/classes/occultist' },
-      {
-        text: '施法者 (Casters)',
-        key: 'casters',
-        open: true,
-        items: [
-          { text: '法师 (Mage)', link: '/classes/mage' },
-          { text: '术士 (Sorcerer)', link: '/classes/sorcerer' },
-          { text: '超能力者 (Psion)', link: '/classes/psion' },
-          { text: '现实扭曲者 (Reality Warper)', link: '/classes/reality-warper' }
-        ]
-      },
-      { text: '特殊职业规划 [WIP]', link: '/classes/roadmap' }
-    ]
-  },
-  {
-    text: '🌐 世界观与势力 [WIP]',
-    key: 'lore',
-    open: false,
-    items: [{ text: '组织阵营概览', link: '/lore/factions' }]
-  },
-  { text: '开发日志', link: '/dev-log' }
-]
 
 /* 收集所有可折叠分组的展开状态（嵌套分组一并收集） */
 function collectGroups(nodes, acc = {}) {
@@ -105,11 +34,21 @@ const anyGroupOpen = computed(() => Object.values(groupOpen).some(Boolean))
 
 function toggleGroup(key) {
   groupOpen[key] = !groupOpen[key]
+  saveSidebarGroups(groupOpen)
 }
 
 function toggleAllGroups(open) {
   Object.keys(groupOpen).forEach((key) => {
     groupOpen[key] = open
+  })
+  saveSidebarGroups(groupOpen)
+}
+
+/** 挂载后应用 localStorage 里保存的折叠状态（与条目页共用同一份） */
+function applySavedSidebarState() {
+  const merged = mergeSidebarGroups({ ...groupOpen }, readSidebarGroups())
+  Object.keys(merged).forEach((key) => {
+    groupOpen[key] = merged[key]
   })
 }
 
@@ -251,6 +190,7 @@ function endDrag() {
    四、背景通信编码轻微跳动（保持极简生命感）
    =========================================================================== */
 onMounted(() => {
+  applySavedSidebarState()
   const randHex = () =>
     '0x' + Math.floor(Math.random() * 255).toString(16).toUpperCase().padStart(2, '0')
   hexTimer = setInterval(() => {
@@ -456,6 +396,7 @@ onBeforeUnmount(() => {
                                   <a class="sidebar-link" :href="withBase(leaf.link)">{{ leaf.text }}</a>
                                 </li>
                               </ul>
+                              <div v-if="!item.items.length" class="sidebar-empty">STANDBY // 暂无子项</div>
                             </div>
                           </div>
                         </li>
@@ -642,7 +583,7 @@ onBeforeUnmount(() => {
             <div class="card-body">
               <h3 class="placeholder-title">种族 (Bio 1-10)</h3>
               <p class="placeholder-text">
-                人类、精灵（Animism）、半神（Demigod）、人形（Android）与第二类恶魔（Type-II Demon）
+                人类、精灵（Animus）、半神（Demigod）、人形（Android）与第二类恶魔（Type-II Demon）
                 ——生物等级 1-10 的种族框架，含种族与亚种规则。
               </p>
               <div class="card-footer-meta">

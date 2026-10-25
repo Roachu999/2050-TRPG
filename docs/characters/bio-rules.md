@@ -1,4 +1,6 @@
 ---
+layout: collage-doc
+levels: 10
 title: 生物等级速查
 ---
 

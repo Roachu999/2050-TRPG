@@ -1,0 +1,335 @@
+/* ==========================================================================
+   子页面：条目式拼贴文档版式 (Entry-list Collage Doc)
+   --------------------------------------------------------------------------
+   仅服务于 frontmatter 写了 `layout: collage-doc` 的页面（当前只有
+   docs/classes/hero.md），默认主题的其它文档页完全不受影响。
+   视觉语言沿用首页的乳白亚克力材质与构成主义细节。
+   ========================================================================== */
+
+/* 右上角版式标签 */
+.doc-view-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-black);
+  border: 1px solid var(--ink-black);
+  padding: 3px 8px;
+  box-shadow: 2px 2px 0 var(--signal-orange);
+  white-space: nowrap;
+}
+
+/* 正文列 */
+.doc-stage {
+  min-width: 0;
+}
+
+/* 条目列表：正常的纵向列表，但每一条都是独立的拼贴卡 */
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 单张条目卡：复用 .acrylic-card 的乳白亚克力材质 */
+.entry-card {
+  padding: 20px 24px 22px;
+  user-select: text;
+}
+
+/* 内容压在亚克力反光层（::before）之上 */
+.entry-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 条目编号栏 */
+.entry-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.entry-num {
+  background: var(--ink-black);
+  color: #FFFFFF;
+  padding: 1px 7px;
+  font-weight: 700;
+}
+
+.entry-hero-card .entry-num {
+  background: var(--signal-orange);
+}
+
+.entry-tag {
+  letter-spacing: 0.14em;
+}
+
+/* --------------------------------------------------------------------------
+   卡片内排版（替代 .vp-doc 的样式：更紧凑、更贴近亚克力版式）
+   -------------------------------------------------------------------------- */
+.entry-card h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  color: var(--ink-black);
+}
+
+.entry-card h2 {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  padding-left: 12px;
+  border-left: 4px solid var(--signal-orange);
+  color: var(--ink-black);
+}
+
+.entry-card h3 {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 18px 0 8px;
+  color: var(--ink-black);
+}
+
+.entry-card h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 14px 0 6px;
+  color: #2C2C2A;
+}
+
+.entry-card h5 {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 12px 0 6px;
+  color: #2C2C2A;
+}
+
+.entry-card p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #2C2C2A;
+  margin: 0 0 12px;
+  word-break: break-word;
+}
+
+.entry-card ul,
+.entry-card ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #2C2C2A;
+}
+
+.entry-card li {
+  margin: 4px 0;
+}
+
+.entry-card li > ul,
+.entry-card li > ol {
+  margin: 4px 0 0;
+}
+
+.entry-card strong {
+  color: var(--ink-black);
+  font-weight: 700;
+}
+
+.entry-card em {
+  color: #4A4946;
+}
+
+/* 条目内的分隔线：卡片已自带边界，不再重复 */
+.entry-card hr {
+  display: none;
+}
+
+/* 收尾元素不再产生多余底部空白 */
+.entry-card > p:last-child,
+.entry-card > ul:last-child,
+.entry-card > ol:last-child,
+.entry-card > table:last-child,
+.entry-card > blockquote:last-child,
+.entry-card > div:last-child {
+  margin-bottom: 0;
+}
+
+/* 引用块：橙色侧标 + 淡底 */
+.entry-card blockquote {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--signal-orange);
+  background: rgba(255, 68, 0, 0.05);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #3A3937;
+}
+
+.entry-card blockquote p {
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* 表格 */
+.entry-card table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.entry-card th,
+.entry-card td {
+  border: 1px solid rgba(18, 18, 17, 0.16);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.entry-card th {
+  background: rgba(18, 18, 17, 0.05);
+  font-weight: 700;
+  color: var(--ink-black);
+}
+
+.entry-card tr:nth-child(even) td {
+  background: rgba(18, 18, 17, 0.015);
+}
+
+/* 行内代码 / 代码块 */
+.entry-card code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: rgba(18, 18, 17, 0.06);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.entry-card pre {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  background: var(--ink-black);
+  color: #F3F2EE;
+  overflow-x: auto;
+}
+
+.entry-card pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+/* 站内链接：信号橙 */
+.entry-card a {
+  color: var(--signal-orange);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 68, 0, 0.32);
+}
+
+.entry-card a:hover {
+  border-bottom-color: var(--signal-orange);
+}
+
+/* 标题锚点：悬停才显形 */
+.entry-card .header-anchor {
+  color: transparent;
+  margin-left: 6px;
+  text-decoration: none;
+  border: 0;
+}
+
+.entry-card h1:hover .header-anchor,
+.entry-card h2:hover .header-anchor,
+.entry-card h3:hover .header-anchor,
+.entry-card h4:hover .header-anchor,
+.entry-card h5:hover .header-anchor {
+  color: var(--signal-orange);
+}
+
+/* VitePress 自定义容器（::: warning 等） */
+.entry-card .custom-block {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--signal-orange);
+  background: rgba(255, 68, 0, 0.05);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #3A3937;
+}
+
+.entry-card .custom-block .custom-block-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--signal-orange);
+  margin-bottom: 6px;
+}
+
+.entry-card .custom-block p {
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* VitePress Badge（继承默认主题 .VPBadge 的全局样式，这里只做对齐微调） */
+.entry-card .VPBadge {
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+/* 侧边栏当前条目高亮 */
+.sidebar-link.is-active {
+  color: var(--signal-orange);
+  border-left-color: var(--signal-orange);
+  background: rgba(255, 68, 0, 0.08);
+  padding-left: 17px;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   等级卡与占位内容（levels: N 模式下自动补齐 1..N 级）
+   -------------------------------------------------------------------------- */
+.entry-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(18, 18, 17, 0.26);
+  border-radius: 3px;
+  background: rgba(18, 18, 17, 0.025);
+}
+
+.entry-placeholder-mark {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.entry-placeholder-hint {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(104, 103, 99, 0.72);
+}
+
+/* 占位卡整体更淡，避免抢焦点 */
+.entry-card-empty {
+  background: rgba(255, 255, 255, 0.62);
+}

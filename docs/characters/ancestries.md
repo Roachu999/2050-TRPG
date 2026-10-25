@@ -1,7 +1,8 @@
 ---
-title: 种族与亚种
+layout: collage-doc
+title: 变体种族
 ---
 
-# 种族与亚种 <Badge type="warning" text="WIP" />
+# 变体种族 <Badge type="warning" text="WIP" />
 
 （内容施工中，敬请期待）

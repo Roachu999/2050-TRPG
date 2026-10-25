@@ -43,22 +43,32 @@ export default defineConfig({
         collapsed: false,
         items: [
           { text: '人类', link: '/characters/human' },
-          { text: '精灵 (Animism)', link: '/characters/animism' },
+          { text: '精灵（Animus）', link: '/characters/animism' },
           { text: '半神 (Demigod)', link: '/characters/demigod' },
           { text: '人形 (Android)', link: '/characters/android' },
           { text: '第二类恶魔 (Type-II Demon)', link: '/characters/demon' },
-          { text: '种族与亚种', link: '/characters/ancestries' }
+          {
+            text: '变体种族',
+            link: '/characters/ancestries',
+            collapsed: true,
+            items: [
+              { text: '银之臂（Airgetlám）', link: '/characters/airgetlam' },
+              { text: '晋升恶魔（Ascended Demon）', link: '/characters/ascended-demon' }
+            ]
+          }
         ]
       },
       {
         text: '⚔️ 职业 (Class 1-10)',
         collapsed: false,
         items: [
-          { text: '英雄 (Lv 1-5)', link: '/classes/hero' },
-          { text: '格斗家 (Lv 1-5)', link: '/classes/fighter' },
-          { text: '灵修士 (Occultist)', link: '/classes/occultist' },
+          { text: '英雄（Hero）', link: '/classes/hero' },
+          { text: '格斗家（Fighter）', link: '/classes/fighter' },
+          { text: '灵修士（Esotericist）', link: '/classes/occultist' },
+          { text: '机装（Armiger）', link: '/classes/armiger' },
           {
             text: '施法者 (Casters)',
+            link: '/classes/casters',
             collapsed: false,
             items: [
               { text: '法师 (Mage)', link: '/classes/mage' },

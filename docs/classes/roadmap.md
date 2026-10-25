@@ -1,4 +1,5 @@
 ---
+layout: collage-doc
 title: 特殊职业规划
 ---
 
