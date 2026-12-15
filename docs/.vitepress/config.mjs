@@ -18,8 +18,7 @@ export default defineConfig({
   },
 
   head: [
-    // Google Search Console HTML 标记验证预留位（拿到 content 后取消注释即可）：
-    // ['meta', { name: 'google-site-verification', content: '你的验证码' }]
+    ['meta', { name: 'google-site-verification', content: '5EdfABoxfgL83Nt-Q8SJRDxRywo3fX0Ym3BeJiv2Pwg' }]
   ],
 
   // 为每个页面注入 canonical 规范链接与基础 Open Graph 元信息
