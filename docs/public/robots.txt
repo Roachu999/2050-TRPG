@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://roachu999.github.io/2050-TRPG/sitemap.xml
