@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 现实扭曲者
+title: 现实扭曲者（Reality Warper）
+# illust: /images/classes/reality-warper.webp
 ---
 
-# **现实扭曲者** <Badge type="warning" text="WIP" />
+# 现实扭曲者（Reality Warper） <Badge type="warning" text="WIP" />
 
 什么是现实？这个问题每个人都有自己的答案，但在你的「世界」里，现实就是你的思考。物质是从精神里诞生的——心胜于物。
 有的人认为世界应该热烈，有的人认为世界如同深海。不论你如何看待世界，你们都是现实扭曲者。

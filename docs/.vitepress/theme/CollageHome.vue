@@ -2,59 +2,18 @@
 /**
  * 2050-TRPG 首页 / 乳白亚克力自由拼贴版式
  * ---------------------------------------------------------------------------
- * 视觉与交互沿用设计稿：
- *   - 底层固定层：64px 战术网格 + 高对比等高线 + 极坐标雷达环 + 3 组通信数据流
- *   - 顶部：仿 VitePress 导航栏 + 左右滑动胶囊开关 (GRID / COLLAGE) + 一键复位
- *   - 左侧：同材质的折叠目录侧边栏（结构对齐 .vitepress/config.mjs 的 sidebar）
+ *   - 底层固定层：复用 AcrylicBackdrop（64px 战术网格 + 等高线 + 雷达环 + 通信数据流）
+ *   - 顶部：亚克力导航栏 + 左右滑动胶囊开关 (GRID / COLLAGE) + 一键复位
+ *   - 左侧：复用 AcrylicSidebar（单一导航数据源 + 折叠状态持久化）
  *   - 舞台：6 张乳白亚克力卡片，默认规整网格排列；切到拼贴模式可自由拖拽
- * 工程适配（非视觉改动）：
- *   1. 卡片位移/旋转/层级由 Vue 响应式状态驱动（含 SSR 首屏，无跳动）
- *   2. 链接统一走 withBase()，适配 GitHub Pages 的 base: '/2050-TRPG/'
- *   3. 定时器在 onBeforeUnmount 中清理，避免路由切换后泄漏
  */
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { withBase } from 'vitepress'
-import { NAV_TREE } from './navTree.js'
-import { mergeSidebarGroups, readSidebarGroups, saveSidebarGroups } from './sidebarState.mjs'
+import AcrylicBackdrop from './AcrylicBackdrop.vue'
+import AcrylicSidebar from './AcrylicSidebar.vue'
+import BrandLogo from './BrandLogo.vue'
+import { TOP_NAV } from './navTree.js'
 
-
-/* 收集所有可折叠分组的展开状态（嵌套分组一并收集） */
-function collectGroups(nodes, acc = {}) {
-  nodes.forEach((node) => {
-    if (node.items) {
-      acc[node.key] = node.open !== false
-      collectGroups(node.items, acc)
-    }
-  })
-  return acc
-}
-
-const groupOpen = reactive(collectGroups(NAV_TREE))
-const anyGroupOpen = computed(() => Object.values(groupOpen).some(Boolean))
-
-function toggleGroup(key) {
-  groupOpen[key] = !groupOpen[key]
-  saveSidebarGroups(groupOpen)
-}
-
-function toggleAllGroups(open) {
-  Object.keys(groupOpen).forEach((key) => {
-    groupOpen[key] = open
-  })
-  saveSidebarGroups(groupOpen)
-}
-
-/** 挂载后应用 localStorage 里保存的折叠状态（与条目页共用同一份） */
-function applySavedSidebarState() {
-  const merged = mergeSidebarGroups({ ...groupOpen }, readSidebarGroups())
-  Object.keys(merged).forEach((key) => {
-    groupOpen[key] = merged[key]
-  })
-}
-
-/* ===========================================================================
-   二、卡片拼贴状态与模式
-   =========================================================================== */
 /* 拼贴模式下的错位预设（规整网格模式不生效，仅供自由拼贴使用） */
 const INITIAL = {
   'MOD-01': { x: 8, y: 6, rot: -0.8, z: 12 },
@@ -73,37 +32,32 @@ const isCollageMode = ref(false)
 const draggingId = ref('')
 const activeCard = ref('NONE')
 const acrylicOpacity = ref(84)
-const hexLine = ref('PKT_HEX: 0x7F 0xA4 0x19 0xE0 // ACK_OK')
 
 let highestZ = 20
 let dragCtx = null
-let hexTimer = null
 
 const modeLabel = computed(() => (isCollageMode.value ? 'COLLAGE MODE' : 'GRID MODE'))
 const modeSub = computed(() => (isCollageMode.value ? '自由拼贴・可拖拽' : '规整网格・已锁定'))
 const statusHint = computed(() =>
   isCollageMode.value
     ? '拖拽任意卡片可自由摆放，观察边缘对底层等高线的折射效果'
-    : '当前为规整网格排列；切换左上开关可进入自由拼贴模式'
+    : '当前为规整网格排列；切换右上开关可进入自由拼贴模式'
 )
 const rootStyle = computed(() => ({
   '--acrylic-opacity': (acrylicOpacity.value / 100).toFixed(2)
 }))
 
-/* 坐标回显格式：+008 / -026 */
 function formatCoord(num) {
   const rounded = Math.round(num)
   const sign = rounded >= 0 ? '+' : '-'
   return `${sign}${String(Math.abs(rounded)).padStart(3, '0')}`
 }
 
-/* 坐标读数跟随实际生效位置：规整网格模式下恒为 0 */
 function displayCoord(id, axis) {
   const s = cardState[id]
   return formatCoord(isCollageMode.value ? s[axis] : 0)
 }
 
-/* 卡片变换：GRID 模式下归零对齐，COLLAGE 模式下回到各自错位姿态 */
 function cardStyle(id) {
   const s = cardState[id]
   if (!isCollageMode.value) {
@@ -119,7 +73,6 @@ function toggleMode() {
   isCollageMode.value = !isCollageMode.value
 }
 
-/* 复位：回到规整网格，并重置拼贴预设 */
 function resetDesk() {
   isCollageMode.value = false
   Object.entries(INITIAL).forEach(([id, v]) => Object.assign(cardState[id], v))
@@ -127,14 +80,10 @@ function resetDesk() {
   activeCard.value = 'DESK_RESET_TO_GRID_OK'
 }
 
-/* ===========================================================================
-   三、指针拖拽（事件委托 + 指针捕获，仅拼贴模式生效）
-   =========================================================================== */
 function onPointerDown(e) {
   if (!isCollageMode.value) return
   const target = e.target
   if (!target || !target.closest) return
-  // 点到按钮、链接或滑块时不触发拖拽，保证正常交互
   if (target.closest('a, button, input')) return
   const card = target.closest('.acrylic-card')
   if (!card) return
@@ -185,108 +134,23 @@ function endDrag() {
   draggingId.value = ''
   dragCtx = null
 }
-
-/* ===========================================================================
-   四、背景通信编码轻微跳动（保持极简生命感）
-   =========================================================================== */
-onMounted(() => {
-  applySavedSidebarState()
-  const randHex = () =>
-    '0x' + Math.floor(Math.random() * 255).toString(16).toUpperCase().padStart(2, '0')
-  hexTimer = setInterval(() => {
-    hexLine.value = `PKT_HEX: ${randHex()} ${randHex()} ${randHex()} ${randHex()} // ACK_OK`
-  }, 2800)
-})
-
-onBeforeUnmount(() => {
-  if (hexTimer) clearInterval(hexTimer)
-})
 </script>
 
 <template>
   <div class="collage-root" :style="rootStyle">
-    <!-- ====================================================================
-         底层固定背景：高对比等高线 + 单座极简雷达 + 3组通信数据流
-         ==================================================================== -->
-    <div class="bg-layer" aria-hidden="true">
-      <div class="bg-grid"></div>
+    <AcrylicBackdrop />
 
-      <svg
-        class="bg-svg"
-        viewBox="0 0 1600 900"
-        preserveAspectRatio="xMidYMid slice"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <!-- 1. 高对比度等高线组 (左侧与中下部：碳黑实线 + 信号橙主高程线) -->
-        <g fill="none" stroke-linecap="round">
-          <path d="M-120,180 C140,120 340,260 480,440 C620,620 520,820 320,940" stroke="#121211" stroke-width="1.2" opacity="0.26"/>
-          <path d="M-100,250 C110,190 290,310 410,470 C530,630 440,800 260,920" stroke="#121211" stroke-width="1.2" opacity="0.34"/>
-          <path d="M-80,320 C90,260 240,360 340,500 C440,640 360,790 190,900" stroke="#FF4400" stroke-width="2" opacity="0.78"/>
-          <path d="M-60,390 C70,340 190,420 270,530 C350,640 280,770 120,870" stroke="#121211" stroke-width="1.5" opacity="0.48"/>
-          <path d="M-40,460 C50,420 140,480 190,560 C240,640 190,740 60,820" stroke="#121211" stroke-width="1.2" stroke-dasharray="6 6" opacity="0.45"/>
-
-          <path d="M1050,-60 C1120,120 1320,210 1650,180" stroke="#121211" stroke-width="1.2" opacity="0.28"/>
-          <path d="M1140,-60 C1190,90 1360,160 1650,130" stroke="#FF4400" stroke-width="1.8" opacity="0.72"/>
-          <path d="M1230,-60 C1270,50 1400,100 1650,80" stroke="#121211" stroke-width="1.2" opacity="0.40"/>
-        </g>
-
-        <!-- 等高线高程微标 -->
-        <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">
-          <rect x="268" y="422" width="68" height="15" fill="#FF4400" />
-          <text x="273" y="433" fill="#FFFFFF">ELV +450m</text>
-          <text x="385" y="465" fill="#121211" opacity="0.65">ELV +300m</text>
-          <text x="1290" y="135" fill="#FF4400">SECTOR // N-09</text>
-        </g>
-
-        <!-- 2. 单座极简战术极坐标雷达环 (透过乳白亚克力卡片边缘可见) -->
-        <g transform="translate(1216, 414)">
-          <circle cx="0" cy="0" r="240" fill="none" stroke="#121211" stroke-width="1.2" opacity="0.25" />
-          <circle cx="0" cy="0" r="170" fill="none" stroke="#121211" stroke-width="1" stroke-dasharray="4 6" opacity="0.35" />
-          <circle cx="0" cy="0" r="95" fill="none" stroke="#FF4400" stroke-width="1.5" opacity="0.65" />
-          <circle cx="0" cy="0" r="4" fill="#FF4400" />
-          <line x1="-265" y1="0" x2="265" y2="0" stroke="#121211" stroke-width="0.9" opacity="0.22" />
-          <line x1="0" y1="-265" x2="0" y2="265" stroke="#121211" stroke-width="0.9" opacity="0.22" />
-          <circle cx="-62" cy="-48" r="4" fill="#FF4400" />
-          <text x="-52" y="-44" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#121211">TGT_2050</text>
-        </g>
-
-        <!-- 雷达缓慢旋转扫描线 -->
-        <g class="radar-sweep">
-          <line x1="1216" y1="414" x2="1456" y2="414" stroke="#FF4400" stroke-width="1.5" opacity="0.55" />
-        </g>
-      </svg>
-
-      <!-- 3. 三组克制的通信编码数据流 -->
-      <div class="telemetry-stream stream-1">
-        <div><span class="tag-black">COM.01</span>FREQ // 2050.84 MHz [SYNC]</div>
-        <div>{{ hexLine }}</div>
-      </div>
-
-      <div class="telemetry-stream stream-2">
-        <div><span class="tag-orange">RADAR</span>AZIMUTH: 284.6° // ELEV: +14.2°</div>
-        <div>TOPO_DATUM: WGS-2050 // GRID_INTERVAL: 64M</div>
-      </div>
-
-      <div class="telemetry-stream stream-3">
-        <div><span class="tag-black">SYS.NODE</span>ROACHU999 // 2050-TRPG ARCHIVE</div>
-        <div>LATENCY: 04.2ms // BUFFER: NOMINAL</div>
-      </div>
-    </div>
-
-    <!-- ====================================================================
-         顶部导航栏 + 左右滑动模式开关 + 一键复位
-         ==================================================================== -->
     <header class="vp-nav">
-      <div class="vp-nav-left">
-        <span class="brand-badge">2050</span>
-        <a class="brand-title" :href="withBase('/')" style="text-decoration: none;">2050 TRPG 规则不全书</a>
-      </div>
+      <BrandLogo />
 
       <div class="vp-nav-right">
-        <nav class="vp-nav-links">
-          <a :href="withBase('/')">首页</a>
-          <a :href="withBase('/core/rules')">核心系统</a>
-          <a :href="withBase('/dev-log')">开发日志</a>
+        <nav class="vp-nav-links" aria-label="顶部导航">
+          <a
+            v-for="item in TOP_NAV"
+            :key="item.link"
+            :href="withBase(item.link)"
+            :class="{ 'is-active': item.link === '/' }"
+          >{{ item.text }}</a>
         </nav>
 
         <div class="workbench-controls">
@@ -324,91 +188,8 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <!-- ====================================================================
-         主区域：左侧折叠目录侧边栏 + 右侧乳白亚克力卡片舞台
-         ==================================================================== -->
     <main class="stage-shell">
-      <aside class="acrylic-card index-sidebar">
-        <span class="corner-mark corner-tl"></span>
-        <span class="corner-mark corner-tr"></span>
-        <span class="corner-mark corner-bl"></span>
-        <span class="corner-mark corner-br"></span>
-
-        <div class="sidebar-head">
-          <div class="sidebar-title">
-            <span class="num-box">IDX</span>
-            <span>ARCHIVE INDEX // 目录</span>
-          </div>
-          <button
-            type="button"
-            class="sidebar-mini-btn"
-            :title="anyGroupOpen ? '收起所有分组' : '展开所有分组'"
-            @click="toggleAllGroups(!anyGroupOpen)"
-          >
-            {{ anyGroupOpen ? '全部收起' : '全部展开' }}
-          </button>
-        </div>
-
-        <nav class="sidebar-nav" aria-label="站点目录">
-          <ul class="sidebar-list">
-            <template v-for="node in NAV_TREE" :key="node.text">
-              <li v-if="!node.items">
-                <a class="sidebar-link sidebar-link-top" :href="withBase(node.link)">{{ node.text }}</a>
-              </li>
-
-              <li v-else class="sidebar-group">
-                <button
-                  type="button"
-                  class="sidebar-group-head"
-                  :aria-expanded="String(!!groupOpen[node.key])"
-                  @click="toggleGroup(node.key)"
-                >
-                  <span class="chev" :class="{ open: groupOpen[node.key] }">▸</span>
-                  <span class="sidebar-group-text">{{ node.text }}</span>
-                </button>
-
-                <div class="sidebar-collapse" :class="{ open: groupOpen[node.key] }">
-                  <div class="sidebar-collapse-inner">
-                    <ul class="sidebar-sublist">
-                      <template v-for="item in node.items" :key="item.text">
-                        <li v-if="!item.items">
-                          <a class="sidebar-link" :href="withBase(item.link)">{{ item.text }}</a>
-                        </li>
-
-                        <li v-else class="sidebar-nested">
-                          <div class="sidebar-nested-row">
-                            <a v-if="item.link" class="sidebar-link" :href="withBase(item.link)">{{ item.text }}</a>
-                            <span v-else class="sidebar-link">{{ item.text }}</span>
-                            <button
-                              type="button"
-                              class="chev-btn"
-                              :aria-expanded="String(!!groupOpen[item.key])"
-                              @click="toggleGroup(item.key)"
-                            >
-                              <span class="chev" :class="{ open: groupOpen[item.key] }">▸</span>
-                            </button>
-                          </div>
-
-                          <div class="sidebar-collapse" :class="{ open: groupOpen[item.key] }">
-                            <div class="sidebar-collapse-inner">
-                              <ul class="sidebar-sublist sidebar-sublist-2">
-                                <li v-for="leaf in item.items" :key="leaf.text">
-                                  <a class="sidebar-link" :href="withBase(leaf.link)">{{ leaf.text }}</a>
-                                </li>
-                              </ul>
-                              <div v-if="!item.items.length" class="sidebar-empty">STANDBY // 暂无子项</div>
-                            </div>
-                          </div>
-                        </li>
-                      </template>
-                    </ul>
-                  </div>
-                </div>
-              </li>
-            </template>
-          </ul>
-        </nav>
-      </aside>
+      <AcrylicSidebar current-path="/" />
 
       <div class="stage-container">
         <div class="stage-statusbar">
@@ -463,12 +244,12 @@ onBeforeUnmount(() => {
                 共同构建 20 级角色，仅供测试跑团与规则框架搭建使用。
               </p>
               <div class="hero-actions">
-                <a :href="withBase('/core/rules')" class="vp-btn-primary">
-                  <span>进入核心文档</span>
+                <a :href="withBase('/intro')" class="vp-btn-primary">
+                  <span>翻开卷首引言：帷幕之下</span>
                   <span>→</span>
                 </a>
-                <a :href="withBase('/dev-log')" class="vp-btn-secondary">
-                  <span>查看开发日志</span>
+                <a :href="withBase('/core/rules')" class="vp-btn-secondary">
+                  <span>查阅核心规则</span>
                 </a>
               </div>
             </div>
@@ -488,8 +269,8 @@ onBeforeUnmount(() => {
 
             <div class="card-drag-bar">
               <div class="card-index-tag">
-                <span class="num-box">02</span>
-                <span>CREATOR_PROFILE // 档案状态与索引</span>
+                <span class="num-box orange">02</span>
+                <span>PROLOGUE_GUIDE // 卷首导读与新手向导</span>
               </div>
               <span class="card-coords">
                 X:{{ displayCoord('MOD-02', 'x') }} Y:{{ displayCoord('MOD-02', 'y') }}
@@ -498,25 +279,28 @@ onBeforeUnmount(() => {
 
             <div class="card-body">
               <h2 class="placeholder-title">
-                <span>猫头猫头猫 // 施工中的规则框架</span>
+                <span>欢迎来到 2050 // 从帷幕之下开始</span>
               </h2>
               <p class="placeholder-text">
-                整体处于施工阶段，数值随时可能推翻重写。目前动作系统与部分名词借用自通用 D20/PF 协议，
-                便于快速理解；双等级系统共同构建 20 级角色。
+                魔法、超能力与超科技皆为真实，但“真相”永远只存在于官方公关稿件中。初次翻阅本规则书，推荐按以下顺序读起：
               </p>
               <div class="hazard-strip"></div>
               <ul class="placeholder-list">
                 <li>
-                  <a :href="withBase('/characters/bio-rules')">生物等级速查</a>
-                  <span class="arrow">LINK // 01 →</span>
+                  <a :href="withBase('/intro')">01. 引言：欢迎来到后真相的帷幕之下</a>
+                  <span class="arrow">START HERE →</span>
                 </li>
                 <li>
-                  <a :href="withBase('/classes/hero')">职业模块速查 (1-5 级)</a>
-                  <span class="arrow">LINK // 02 →</span>
+                  <a :href="withBase('/truth')">02. 真相：企业、特区政府与帷幕</a>
+                  <span class="arrow">WORLDVIEW →</span>
                 </li>
                 <li>
-                  <a :href="withBase('/lore/factions')">阵营与势力设定</a>
-                  <span class="arrow">LINK // 03 →</span>
+                  <a :href="withBase('/characters/bio-rules')">03. 种族总览与生物等级（Bio 1-10）</a>
+                  <span class="arrow">ANCESTRY →</span>
+                </li>
+                <li>
+                  <a :href="withBase('/classes/overview')">04. 职业总览（Class 1-10）</a>
+                  <span class="arrow">CLASSES →</span>
                 </li>
               </ul>
             </div>
@@ -547,11 +331,10 @@ onBeforeUnmount(() => {
             <div class="card-body">
               <h3 class="placeholder-title">核心系统</h3>
               <p class="placeholder-text">
-                规则总纲、影响度与破坏力、动作系统、绝技（Maneuvers）、类型系统、检定与动作轮、属性系统
-                ——全部底层机制集中于此，早期测试版数值仍在施工。
+                按规则书动线编排：规则总纲 → 属性系统 → 技能系统 → 类型系统 → 检定与动作轮 → 动作系统 → 绝技 → 资产与支出 → 影响度与破坏力。
               </p>
               <div class="card-footer-meta">
-                <span>DOC_COUNT: 10</span>
+                <span>DOC_COUNT: 16</span>
                 <a :href="withBase('/core/rules')" class="card-link">进入核心系统 →</a>
               </div>
             </div>
@@ -581,14 +364,13 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="card-body">
-              <h3 class="placeholder-title">种族 (Bio 1-10)</h3>
+              <h3 class="placeholder-title">种族（Bio 1-10）</h3>
               <p class="placeholder-text">
-                人类、精灵（Animus）、半神（Demigod）、人形（Android）与第二类恶魔（Type-II Demon）
-                ——生物等级 1-10 的种族框架，含种族与亚种规则。
+                人类（Human）、精灵（Animus）、半神（Demigod）、人形（Android）、第二类恶魔（Type-II Demon）、吸血鬼（Vampire）与魔女（Witch），含变体种族。
               </p>
               <div class="card-footer-meta">
-                <span>STATUS: WIP // 7 份档案</span>
-                <a :href="withBase('/characters/ancestries')" class="card-link">浏览种族档案 →</a>
+                <span>STATUS: WIP // 7 主种族 + 2 变体</span>
+                <a :href="withBase('/characters/bio-rules')" class="card-link">浏览种族总览 →</a>
               </div>
             </div>
           </article>
@@ -616,14 +398,13 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="card-body">
-              <h3 class="placeholder-title">职业 (Class 1-10)</h3>
+              <h3 class="placeholder-title">职业（Class 1-10）</h3>
               <p class="placeholder-text">
-                英雄、格斗家、灵修士与四系施法者（法师／术士／超能力者／现实扭曲者）
-                ——职业等级 1-10 的构筑模块，专长树与法术系统仍在补全。
+                英雄、格斗家、浪客、枪手、机装、灵修士、魔法少女、炼金术士与四系施法者（法师／术士／超能力者／现实扭曲者）——共 12 项职业构筑模块。
               </p>
               <div class="card-footer-meta">
-                <span>UPDATED: 2026-08-27</span>
-                <a :href="withBase('/classes/hero')" class="card-link">浏览职业模块 →</a>
+                <span>STATUS: WIP // 12 个职业</span>
+                <a :href="withBase('/classes/overview')" class="card-link">浏览职业总览 →</a>
               </div>
             </div>
           </article>
@@ -647,7 +428,7 @@ onBeforeUnmount(() => {
               </div>
               <div style="font-size: 13px; color: #3A3937;">
                 最近更新：<a :href="withBase('/truth')" class="footer-repo-link">真相：帷幕之下</a>
-                与 <a :href="withBase('/intro')" class="footer-repo-link">引言</a> 已上线 ｜ 项目仓库：
+                与 <a :href="withBase('/intro')" class="footer-repo-link">引言</a> 已全面接入亚克力档案版式 ｜ 项目仓库：
                 <a href="https://github.com/Roachu999/2050-TRPG" target="_blank" rel="noreferrer" class="footer-repo-link">github.com/Roachu999/2050-TRPG</a>
                 （欢迎提交 Issue 与反馈）
               </div>

@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 法师
+title: 法师（Mage）
+# illust: /images/classes/mage.webp
 ---
 
-# **法师** <Badge type="warning" text="WIP" />
+# 法师（Mage） <Badge type="warning" text="WIP" />
 
 魔法在法师眼里和科技无异。你只是将宇宙中的法力以公理、数学来使用。像是使用公式那般吟唱咒语和挥舞手势。
 但就像数学一样，真理浩瀚无涯，不是所有人都能在这条路上获得真理。

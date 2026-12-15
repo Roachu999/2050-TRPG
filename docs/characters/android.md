@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 人形 (Android)
+title: 人形（Android）
+# illust: /images/races/android.webp
 ---
 
-# **人形 (Android)** <Badge type="warning" text="WIP" />
+# 人形（Android） <Badge type="warning" text="WIP" />
 
 你并非是「机器」，只是你的心灵现在寄宿在钢铁的身体里。
 你的知能和常人无异，会哭、会笑、会愤怒、会悲伤。精巧的模拟皮肤覆盖在你钢铁的身体上，让你非凡的完美。  

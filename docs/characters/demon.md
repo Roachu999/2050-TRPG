@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 第二类恶魔
+title: 第二类恶魔（Type-II Demon）
+# illust: /images/races/demon.webp
 ---
 
-# **第二类恶魔** <Badge type="warning" text="WIP" />
+# 第二类恶魔（Type-II Demon） <Badge type="warning" text="WIP" />
 
 你是恐惧、你是愤怒、你是怜悯、你是傲慢。也或许你是狼人（野兽）、是吸血鬼（吸血）、是杀人魔（杀害）。
 但你并非渴求血与肉，杀戮与暴力的存在。

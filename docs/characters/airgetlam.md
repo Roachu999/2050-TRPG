@@ -1,9 +1,9 @@
 ---
-layout: collage-doc
 title: 银之臂（Airgetlám）
+# illust: /images/races/airgetlam.webp
 ---
 
-# **银之臂（Airgetlám）** <Badge type="warning" text="WIP" />
+# 银之臂（Airgetlám） <Badge type="warning" text="WIP" />
 
 - **类型**：[<Badge type="info" text="人" />](/core/types) / [<Badge type="info" text="神" />](/core/types) / [<Badge type="info" text="异" />](/core/types)
 

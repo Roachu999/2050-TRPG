@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
 title: 精灵（Animus）
+# illust: /images/races/animus.webp
 ---
 
-# **精灵（Animus）** <Badge type="warning" text="WIP" />
+# 精灵（Animus） <Badge type="warning" text="WIP" />
 
 直到你真正意识到自己与他人不同的时候，在你的央求下，你的父母告知了你真相。
 你是个隐藏在这个世界里的异类。

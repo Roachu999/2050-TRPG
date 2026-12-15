@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 人类
+title: 人类（Human）
+# illust: /images/races/human.webp
 ---
 
-# **人类** <Badge type="warning" text="WIP" />
+# 人类（Human） <Badge type="warning" text="WIP" />
 
 没什么特别的，你只是芸芸众生里的一位罢了。
 

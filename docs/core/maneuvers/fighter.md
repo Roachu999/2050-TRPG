@@ -2,7 +2,7 @@
 title: 格斗家绝技
 ---
 
-# **格斗家绝技** <Badge type="warning" text="WIP" />
+# 格斗家绝技 <Badge type="warning" text="WIP" />
 
 ## 猛虎硬爬山
 

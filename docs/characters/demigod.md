@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 半神
+title: 半神（Demigod）
+# illust: /images/races/demigod.webp
 ---
 
-# **半神** <Badge type="warning" text="WIP" />
+# 半神（Demigod） <Badge type="warning" text="WIP" />
 
 你的身体里流淌着神的血液，或许你的双亲里也有一名半神，或许是在你们家族的过去继承了这股力量，你只是返祖了而已。
 

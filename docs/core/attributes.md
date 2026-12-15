@@ -1,34 +1,22 @@
 ---
-title: 属性
+title: 属性系统
 ---
 
-<style>
-.attr-phy { color: #d94a4a; font-weight: bold; }
-.attr-str { color: #e8833c; font-weight: bold; }
-.attr-agl { color: #d9a63c; font-weight: bold; }
-.attr-end { color: #3fa968; font-weight: bold; }
-.attr-fle { color: #1e8f5e; font-weight: bold; }
-.attr-rea { color: #2aa6a0; font-weight: bold; }
-.attr-men { color: #4a72d4; font-weight: bold; }
-.attr-int { color: #8a5fd4; font-weight: bold; }
-.attr-cha { color: #c05fd4; font-weight: bold; }
-</style>
-
-# 属性 <Badge type="warning" text="WIP" />
+# 属性系统 <Badge type="warning" text="WIP" />
 
 核心属性为三项，在建立人物时从三个核心选项的子选项里各选择一个作为你的主属性。未选择的那项则作为副属性。副属性在检定时，数值为主属性的一半，且向下取整。
 
 ::: tip 例子
-身体能力为5、选择<span class="attr-str">力量</span>为核心时，<span class="attr-str">力量</span>检定数值为5，<span class="attr-agl">敏捷</span>为2。身体能力为10、<span class="attr-str">力量</span>核心时，<span class="attr-str">力量</span>检定数值为10，<span class="attr-agl">敏捷</span>为5。
+身体能力为 5、选择<span class="attr-str">力量</span>为核心时，<span class="attr-str">力量</span>检定数值为 5，<span class="attr-agl">敏捷</span>为 2。身体能力为 10、<span class="attr-str">力量</span>核心时，<span class="attr-str">力量</span>检定数值为 10，<span class="attr-agl">敏捷</span>为 5。
 :::
 
-属性没有理论上限，但一般来讲，你只能通过自由属性点将单一属性提升到25。
+属性没有理论上限，但一般来讲，你只能通过自由属性点将单一属性提升到 25。
 
-| 颜色 | 属性 |
+| 色标 | 核心属性与子选项 |
 | --- | --- |
-| <span style="color:#d94a4a">■</span> | <span class="attr-phy">身体能力</span>（<span class="attr-str">力量</span> / <span class="attr-agl">敏捷</span>） |
-| <span style="color:#3fa968">■</span> | <span class="attr-end">耐力</span>（<span class="attr-fle">肉体</span> / <span class="attr-rea">反应</span>） |
-| <span style="color:#4a72d4">■</span> | <span class="attr-men">精神能力</span>（<span class="attr-int">物质</span> / <span class="attr-cha">心灵</span>） |
+| <span class="attr-phy">■</span> | <span class="attr-phy">身体能力</span>（<span class="attr-str">力量</span> / <span class="attr-agl">敏捷</span>） |
+| <span class="attr-end">■</span> | <span class="attr-end">耐力</span>（<span class="attr-fle">肉体</span> / <span class="attr-rea">反应</span>） |
+| <span class="attr-men">■</span> | <span class="attr-men">精神能力</span>（<span class="attr-int">物质</span> / <span class="attr-cha">心灵</span>） |
 
 ## <span class="attr-phy">[身体能力]</span>
 

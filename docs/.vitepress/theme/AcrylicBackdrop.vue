@@ -46,12 +46,12 @@ onBeforeUnmount(() => {
         <path d="M1230,-60 C1270,50 1400,100 1650,80" stroke="#121211" stroke-width="1.2" opacity="0.40"/>
       </g>
 
-      <!-- 等高线高程微标 -->
+      <!-- 等高线高程微标（定位在左右安全留白区，避免被侧边栏边框或滚动条裁切） -->
       <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">
-        <rect x="268" y="422" width="68" height="15" fill="#FF4400" />
-        <text x="273" y="433" fill="#FFFFFF">ELV +450m</text>
-        <text x="385" y="465" fill="#121211" opacity="0.65">ELV +300m</text>
-        <text x="1290" y="135" fill="#FF4400">SECTOR // N-09</text>
+        <rect x="40" y="206" width="68" height="15" fill="#FC3D21" />
+        <text x="45" y="217" fill="#FFFFFF">ELV +450m</text>
+        <text x="42" y="386" fill="#121211" opacity="0.58">ELV +300m</text>
+        <text x="1396" y="108" fill="#FC3D21">SECTOR // N-09</text>
       </g>
 
       <!-- 2. 单座极简战术极坐标雷达环 (透过乳白亚克力卡片边缘可见) -->

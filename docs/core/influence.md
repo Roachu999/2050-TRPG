@@ -2,7 +2,7 @@
 title: 影响度与破坏力
 ---
 
-# **影响度与破坏力** <Badge type="warning" text="WIP" />
+# 影响度与破坏力 <Badge type="warning" text="WIP" />
 
 ## 影响度 (Influence / 流量值) —— 危险的诱惑
 

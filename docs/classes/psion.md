@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 超能力者
+title: 超能力者（Psion）
+# illust: /images/classes/psion.webp
 ---
 
-# **超能力者** <Badge type="warning" text="WIP" />
+# 超能力者（Psion） <Badge type="warning" text="WIP" />
 
 你强大的心灵使你凌驾于物质之上，但是此心可及也并非让你能够随意的改变现实。通过学习，以最小的力量——你的心灵来改变现实。通过撬动物理常数，你将不可能变为可能。
 

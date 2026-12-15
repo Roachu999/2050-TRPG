@@ -1,10 +1,10 @@
 ---
-layout: collage-doc
 levels: 10
-title: 术士
+title: 术士（Sorcerer）
+# illust: /images/classes/sorcerer.webp
 ---
 
-# **术士** <Badge type="warning" text="WIP" />
+# 术士（Sorcerer） <Badge type="warning" text="WIP" />
 
 或许是你的祖先与奇异的存在结合，也许你只是被法力痛吻了。总之，你也能感受到充斥着世间的法力。
 你的力量之源赋予了你使用法术的能力，并非你走上了这条道路，而是这条道路选择了你。

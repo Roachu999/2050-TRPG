@@ -2,7 +2,7 @@
 title: 枪手绝技
 ---
 
-# **枪手绝技** <Badge type="warning" text="WIP" />
+# 枪手绝技 <Badge type="warning" text="WIP" />
 
 ## 死亡之艺
 

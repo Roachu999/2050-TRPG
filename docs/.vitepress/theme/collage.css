@@ -1,9 +1,33 @@
 /* ==========================================================================
-   2050-TRPG 首页 / 乳白亚克力自由拼贴版式 (Acrylic Collage Home)
+   2050-TRPG 全站乳白亚克力主题基础样式 (Acrylic Collage Theme)
    --------------------------------------------------------------------------
-   作用域说明：所有规则均挂在首页根容器 .collage-root 之下（或使用自有类名），
-   因此不会影响 docs/ 下其它文档页的默认主题排版。
+   已彻底移除 VitePress 默认主题，此处负责全局基础复位与全站共享视觉系统。
    ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F3F2EE;
+  color: #121211;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+.collage-root h1,
+.collage-root h2,
+.collage-root h3,
+.collage-root h4,
+.collage-root h5,
+.collage-root h6,
+.collage-root p {
+  margin-top: 0;
+}
 
 /* ==========================================================================
    1. 核心色彩与材质变量 (白 / 信号橙 / 碳黑 + 乳白亚克力光学参数)
@@ -91,16 +115,17 @@
   to { transform: rotate(360deg); }
 }
 
-/* 3组克制的通信编码数据流 */
+/* 3组克制的通信编码数据流（统一收纳于底部安全留白区，不与前景侧边栏/卡片穿插） */
 .telemetry-stream {
   position: absolute;
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.65;
+  font-size: 10px;
+  line-height: 1.5;
   letter-spacing: 0.06em;
   color: var(--ink-black);
-  opacity: 0.65;
+  opacity: 0.56;
   user-select: none;
+  white-space: nowrap;
 }
 
 .telemetry-stream .tag-orange {
@@ -119,9 +144,17 @@
   margin-right: 6px;
 }
 
-.stream-1 { top: 88px; left: 36px; }
-.stream-2 { bottom: 36px; left: 36px; }
-.stream-3 { bottom: 36px; right: 36px; text-align: right; }
+.stream-2 { bottom: 14px; left: 28px; }
+.stream-1 { bottom: 14px; left: 50%; transform: translateX(-50%); text-align: center; }
+.stream-3 { bottom: 14px; right: 28px; text-align: right; }
+
+@media (max-width: 1500px) {
+  .stream-1 { display: none; }
+}
+
+@media (max-width: 1100px) {
+  .telemetry-stream { display: none; }
+}
 
 /* ==========================================================================
    3. 仿 VitePress 顶部导航栏 + 左右滑动胶囊开关 (VPSwitch 未来感定制版)
@@ -145,7 +178,13 @@
 .vp-nav-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-orbital {
+  flex-shrink: 0;
+  display: block;
 }
 
 .brand-badge {
@@ -157,6 +196,7 @@
   padding: 3px 8px;
   letter-spacing: 0.08em;
   position: relative;
+  flex-shrink: 0;
 }
 
 .brand-badge::after {
@@ -174,6 +214,8 @@
   font-size: 16px;
   letter-spacing: -0.01em;
   color: var(--ink-black);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .vp-nav-right {
@@ -198,8 +240,19 @@
   transition: color 0.2s;
 }
 
-.vp-nav-links a:hover {
+.vp-nav-links a:hover,
+.vp-nav-links a.is-active {
   color: var(--signal-orange);
+}
+
+.vp-nav-links a.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--signal-orange);
 }
 
 /* 控制台外框：仿 VitePress 明暗切换胶囊开关 */
@@ -372,7 +425,7 @@
   z-index: 10;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 36px 32px 90px;
+  padding: 32px 32px 104px;
   display: grid;
   grid-template-columns: 288px minmax(0, 1fr);
   gap: 26px;
@@ -385,27 +438,35 @@
   min-width: 0;
 }
 
-/* 顶部构成主义状态横幅 */
+/* 顶部构成主义状态横幅（严格两端对齐 + 安全间距，杜绝重叠） */
 .stage-statusbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   margin-bottom: 24px;
   padding-bottom: 10px;
   border-bottom: 2px solid var(--ink-black);
   font-family: var(--font-mono);
   font-size: 11px;
+  line-height: 1.5;
+  position: relative;
+  z-index: 20;
 }
 
 .status-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 320px;
 }
 
 .status-dot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
   background: var(--accent-cyan);
   border-radius: 50%;
   box-shadow: 0 0 8px var(--accent-cyan);
@@ -415,8 +476,18 @@
 .status-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  flex: 0 1 auto;
+  margin-left: auto;
   color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-right > span {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* 拼贴画布：支持 GRID (规整对齐，默认) 与 COLLAGE (错位重叠+自由拖拽) 两种状态
@@ -466,7 +537,7 @@
   z-index: 0;
 }
 
-/* 强调边缘：四角构成主义微刻度靶标 */
+/* 强调边缘：四角构成主义微刻度靶标（内缩 6px，确保不压边框线与滚动条） */
 .acrylic-card .corner-mark {
   position: absolute;
   width: 7px;
@@ -474,12 +545,13 @@
   border-color: var(--ink-black);
   opacity: 0.45;
   pointer-events: none;
+  z-index: 4;
   transition: opacity 0.2s, border-color 0.2s;
 }
-.corner-tl { top: 4px; left: 4px; border-top: 1.5px solid; border-left: 1.5px solid; }
-.corner-tr { top: 4px; right: 4px; border-top: 1.5px solid; border-right: 1.5px solid; }
-.corner-bl { bottom: 4px; left: 4px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
-.corner-br { bottom: 4px; right: 4px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+.corner-tl { top: 6px; left: 6px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.corner-tr { top: 6px; right: 6px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.corner-bl { bottom: 6px; left: 6px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.corner-br { bottom: 6px; right: 6px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
 
 .acrylic-card:hover {
   border-color: rgba(18, 18, 17, 0.38);
@@ -505,6 +577,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   padding-bottom: 12px;
   margin-bottom: 16px;
   border-bottom: 1px solid rgba(18, 18, 17, 0.10);
@@ -540,14 +614,17 @@
   background: var(--signal-orange);
 }
 
-/* 散热孔点阵 + 实时坐标显示 */
+/* 实时遥测坐标刻度（透明底 + 1px 细实线直角边框） */
 .card-coords {
   font-size: 10px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
-  background: rgba(18, 18, 17, 0.05);
-  padding: 2px 6px;
-  border-radius: 2px;
-  letter-spacing: 0.04em;
+  background: transparent;
+  border: 1px solid rgba(18, 18, 17, 0.24);
+  border-radius: 0;
+  padding: 2px 7px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 /* 卡片内容区 */
@@ -566,17 +643,18 @@
   margin-top: auto;
 }
 
-/* 构成主义橙色胶带装饰 (仅部分卡片点缀) */
+/* 构成主义橙色胶带装饰 (仅部分卡片点缀，避开右上角标且禁止折行) */
 .orange-tape {
   position: absolute;
   top: -10px;
-  right: 28px;
-  width: 76px;
+  right: 34px;
+  min-width: 76px;
   height: 20px;
-  background: rgba(255, 68, 0, 0.85);
+  padding: 0 10px;
+  background: rgba(252, 61, 33, 0.90);
   backdrop-filter: blur(4px);
   transform: rotate(2.5deg);
-  box-shadow: 0 2px 6px rgba(255, 68, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(252, 61, 33, 0.25);
   z-index: 5;
   pointer-events: none;
   display: flex;
@@ -587,6 +665,7 @@
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.1em;
+  white-space: nowrap;
 }
 
 /* 黑橙警戒斜纹装饰条 */
@@ -656,22 +735,28 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--ink-black);
+  background: #FC3D21;
   color: #FFFFFF;
   text-decoration: none;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
-  padding: 10px 18px;
+  padding: 10px 20px;
   border: 1px solid var(--ink-black);
-  box-shadow: 3px 3px 0 var(--signal-orange);
-  transition: all 0.2s;
+  box-shadow: 3px 3px 0 var(--ink-black);
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .vp-btn-primary:hover {
-  background: var(--signal-orange);
-  border-color: var(--signal-orange);
-  box-shadow: 3px 3px 0 var(--ink-black);
+  background: #FF4F00;
+  color: #FFFFFF;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink-black);
+}
+
+.vp-btn-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink-black);
 }
 
 .vp-btn-secondary {
@@ -820,24 +905,38 @@
 
 /* ==========================================================================
    5. 左侧折叠目录侧边栏 (Acrylic Folding Index)
+   --------------------------------------------------------------------------
+   外框固定不滚动（保证四角取景框角标绝不压在滚动条上），内部 .sidebar-nav 独立滚动，
+   且底部留出安全距离，不遮挡左下角测绘 HUD 水印。
    ========================================================================== */
 .index-sidebar {
   align-self: start;
   position: sticky;
   top: 88px;
-  max-height: calc(100vh - 120px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 20px 16px 22px;
+  max-height: calc(100vh - 168px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px 20px;
 }
 
-.index-sidebar::-webkit-scrollbar { width: 8px; }
-.index-sidebar::-webkit-scrollbar-track { background: transparent; }
-.index-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(18, 18, 17, 0.16);
-  border-radius: 4px;
+.sidebar-nav {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
 }
-.index-sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255, 68, 0, 0.45); }
+
+.sidebar-nav::-webkit-scrollbar { width: 6px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(18, 18, 17, 0.18);
+  border-radius: 3px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb:hover { background: rgba(252, 61, 33, 0.55); }
 
 .sidebar-head {
   display: flex;
@@ -860,6 +959,16 @@
   color: var(--ink-black);
 }
 
+.sidebar-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-mobile-toggle {
+  display: none;
+}
+
 .sidebar-mini-btn {
   border: 1px solid rgba(18, 18, 17, 0.28);
   background: rgba(255, 255, 255, 0.72);
@@ -878,11 +987,6 @@
   color: #FFFFFF;
   background: var(--signal-orange);
   border-color: var(--ink-black);
-}
-
-.sidebar-nav {
-  font-family: var(--font-mono);
-  font-size: 12px;
 }
 
 .sidebar-list,
@@ -925,6 +1029,21 @@
 .sidebar-group-head:hover {
   color: var(--signal-orange);
   background: rgba(255, 68, 0, 0.05);
+}
+
+.sidebar-group-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  transition: color 0.2s ease;
+}
+
+.sidebar-group-head:hover .sidebar-group-icon {
+  color: var(--signal-orange);
 }
 
 .sidebar-group-text { flex: 1; }
@@ -1009,19 +1128,57 @@
 }
 
 @media (max-width: 960px) {
+  .vp-nav {
+    padding: 0 16px;
+  }
+  .brand-title {
+    font-size: 14px;
+  }
   .stage-shell {
     grid-template-columns: 1fr;
-    padding: 24px 18px 70px;
+    padding: 20px 16px 70px;
+    gap: 18px;
   }
   .index-sidebar {
     position: static;
     max-height: none;
+    padding: 14px 16px;
+  }
+  .index-sidebar .sidebar-head {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .index-sidebar.is-mobile-open .sidebar-head {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink-black);
+  }
+  .index-sidebar .sidebar-nav {
+    display: none;
+  }
+  .index-sidebar.is-mobile-open .sidebar-nav {
+    display: block;
+  }
+  .sidebar-toggle-all {
+    display: none;
+  }
+  .index-sidebar.is-mobile-open .sidebar-toggle-all {
+    display: inline-flex;
+  }
+  .sidebar-mobile-toggle {
+    display: inline-flex;
   }
   .card-hero, .card-index, .card-feature, .card-footer-dock {
     grid-column: span 12;
   }
   .vp-nav-links {
     display: none;
+  }
+  .stage-statusbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 }
 
